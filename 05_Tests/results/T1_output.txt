@@ -1,0 +1,44 @@
+﻿Changed database context to 'SecureStudentDB_Pkg'.
+=== 1. RBAC TESTS ===
+GradeID|StudentID|CourseID|GradeValue|DateEntered
+-------|---------|--------|----------|-----------
+1|1|1|88.50|2026-12-17 19:52:50
+2|2|1|92.00|2026-12-17 19:52:50
+3|3|2|79.50|2026-12-17 19:52:50
+4|4|1|85.00|2026-12-17 19:52:52
+5|5|1|67.50|2026-12-17 19:52:52
+Expected RBAC Block (TA View Grades): ACCESS DENIED (RBAC): Role (TA) is not permitted to view grades.
+Expected RBAC Block (Guest View Profile): ACCESS DENIED (RBAC): Your role (Guest) cannot view profiles.
+CourseID|CourseName|PublicInfo
+--------|----------|----------
+1|Database Security|Course overview, topics, and general announcements.
+2|Data Analysis Algorithms|Course overview and learning objectives.
+3|Advanced Databases|General course information for all visitors.
+Expected RBAC Block (Student Manage Users): ACCESS DENIED (RBAC): Only Admin can manage users.
+=== 2. MLS (BELL-LAPADULA) TESTS ===
+Expected MLS NRU Block (Student Read Grades): MLS BLOCKED (No Read Up): User clearance (1) cannot read GRADES (Level 2).
+GradeID|StudentID|CourseID|GradeValue|DateEntered|ClassificationLevel
+-------|---------|--------|----------|-----------|-------------------
+1|1|1|88.50|2026-12-17 19:52:50|2
+2|2|1|92.00|2026-12-17 19:52:50|2
+3|3|2|79.50|2026-12-17 19:52:50|2
+4|4|1|85.00|2026-12-17 19:52:52|2
+5|5|1|67.50|2026-12-17 19:52:52|2
+Expected MLS NWD Block (Instructor Write Course): MLS BLOCKED (No Write Down): User clearance (2) cannot write to Unclassified COURSE (Level 0).
+=== 3. FLOW CONTROL TESTS ===
+Expected Flow Control Block (Secret -> Unclassified): FLOW CONTROL BLOCKED: Cannot move data from GRADES (Level 2) down to COURSE (Level 0).
+FlowStatus|SourceLevel|TargetLevel
+----------|-----------|-----------
+ALLOWED|1|2
+ClassificationLevel|AllowExport|AllowPrint|AllowCopyPaste
+-------------------|-----------|----------|--------------
+2|0|0|0
+ClassificationLevel|AllowExport|AllowPrint|AllowCopyPaste
+-------------------|-----------|----------|--------------
+0|1|1|1
+LogID|Username|SourceLevel|TargetLevel|ActionTaken|Reason|EventTime
+-----|--------|-----------|-----------|-----------|------|---------
+1|admin|2|0|BLOCKED|Illegal downward flow from GRADES to COURSE|2026-12-17 19:52:52
+2|admin|1|2|ALLOWED|Valid flow from STUDENT to GRADES|2026-12-17 19:52:52
+
+(2 rows affected)

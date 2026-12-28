@@ -1,0 +1,60 @@
+﻿Changed database context to 'SecureStudentDB_Pkg'.
+=== PART B: ROLE UPGRADE WORKFLOW ===
+RequestID|Username|CurrentRole|RequestedRole|Reason|Comments|Status|DateSubmitted
+---------|--------|-----------|-------------|------|--------|------|-------------
+1|guest1|Guest|Student|I enrolled this term|NULL|Pending|2026-12-17 19:52:53
+Expected 51004 (duplicate pending): You already have a pending role upgrade request awaiting Admin review.
+Expected 51003 (invalid path): Invalid role upgrade path. Allowed upgrades: Guest -> Student, Student -> TA, TA -> Instructor.
+Expected 51002 (reason required): A reason/justification is required to submit a role upgrade request.
+Expected 51005 (non-admin): Access denied: only an Admin can view pending role requests.
+RequestID|Username|CurrentRole|RequestedRole|Reason|Comments|Status|DateSubmitted
+---------|--------|-----------|-------------|------|--------|------|-------------
+2|student1|Student|TA|Assist in Database Security labs|NULL|Pending|2026-12-17 19:52:53
+RequestID|Username|CurrentRole|RequestedRole|Reason|Comments|DateSubmitted|Status
+---------|--------|-----------|-------------|------|--------|-------------|------
+1|guest1|Guest|Student|I enrolled this term|NULL|2026-12-17 19:52:53|Pending
+2|student1|Student|TA|Assist in Database Security labs|NULL|2026-12-17 19:52:53|Pending
+RequestID|Username|PreviousRole|RequestedRole|Status|ReviewedBy|ReviewedAt|AdminNotes|CurrentUsersRole|CurrentClearanceLevel
+---------|--------|------------|-------------|------|----------|----------|----------|----------------|---------------------
+1|guest1|Guest|Student|Approved|admin|2026-12-17 19:52:53|Verified|Student|1
+Expected 51008 (already reviewed): This role upgrade request has already been reviewed.
+RequestID|Username|PreviousRole|RequestedRole|Status|ReviewedBy|ReviewedAt|AdminNotes|CurrentUsersRole|CurrentClearanceLevel
+---------|--------|------------|-------------|------|----------|----------|----------|----------------|---------------------
+2|student1|Student|TA|Denied|admin|2026-12-17 19:52:53|Not this term|Student|1
+RequestID|Username|CurrentRole|RequestedRole|Reason|Comments|Status|DateSubmitted|ReviewedBy|ReviewedAt|AdminNotes
+---------|--------|-----------|-------------|------|--------|------|-------------|----------|----------|----------
+2|student1|Student|TA|Assist in Database Security labs|NULL|Denied|2026-12-17 19:52:53|admin|2026-12-17 19:52:53|Not this term
+Username|Role|ClearanceLevel
+--------|----|--------------
+guest1|Student|1
+student1|Student|1
+
+(2 rows affected)
+=== BONUS: NO WRITE DOWN (GUI procedure) ===
+Expected NWD Block: MLS BLOCKED (No Write Down - Bonus): Subject clearance (2) cannot write to Unclassified object (Level 0).
+AuditID|Username|UserRole|Clearance|ActionType|TargetObj|Outcome|Details|EventTime
+-------|--------|--------|---------|----------|---------|-------|-------|---------
+1|instructor1|Instructor|2|UPDATE_COURSE|dbo.COURSE (Level 0)|BLOCKED_NWD|Bell-LaPadula No Write Down blocked Subject Level 2 from writing to Level 0.|2026-12-17 19:52:53
+
+(1 rows affected)
+=== GUI-FACING PROCEDURES ===
+GradeID|CourseID|CourseName|GradeValue|DateEntered
+-------|--------|----------|----------|-----------
+1|1|Database Security|88.50|2026-12-17 19:52:50
+Expected RBAC Block (TA not assigned to course 3): ACCESS DENIED (RBAC): TA is not assigned to this course.
+AttendanceID|StudentID|FullName|CourseID|CourseName|Status|DateRecorded
+------------|---------|--------|--------|----------|------|------------
+1|1|Ahmed Ali|1|Database Security|1|2026-12-17 19:52:50
+2|2|Mona Hassan|1|Database Security|1|2026-12-17 19:52:50
+3|3|Omar Samir|2|Data Analysis Algorithms|0|2026-12-17 19:52:50
+4|4|Sara Khaled|1|Database Security|1|2026-12-17 19:52:52
+5|5|Youssef Nabil|1|Database Security|0|2026-12-17 19:52:52
+6|1|Ahmed Ali|1|Database Security|1|2026-12-17 19:52:53
+Username|Role|ClearanceLevel
+--------|----|--------------
+admin|Admin|3
+instructor1|Instructor|2
+guest1|Student|1
+student_test|Student|1
+student1|Student|1
+ta1|TA|1
